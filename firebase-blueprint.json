@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated or guest user profile and aggregate study progress.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name or Guest Learner",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "isAnonymous": {
+          "type": "boolean",
+          "description": "Whether the user signed in as a guest"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total XP earned across all quizzes"
+        },
+        "quizzesCompleted": {
+          "type": "integer",
+          "description": "Total number of completed quiz attempts"
+        },
+        "dailyGoalTarget": {
+          "type": "integer",
+          "description": "Customizable daily quiz completion goal (1 to 10)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": ["uid", "displayName", "isAnonymous", "xp", "quizzesCompleted", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "A generated multiple-choice quiz saved under a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Quiz title generated from notes",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list of 1 to 20 multiple-choice question objects"
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Number of questions in the quiz"
+        },
+        "sourceNotes": {
+          "type": "string",
+          "description": "Truncated study notes text used to generate the quiz",
+          "minLength": 0,
+          "maxLength": 40000
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard"],
+          "description": "Requested quiz difficulty"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Telugu", "Hindi"],
+          "description": "Quiz language"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Normal", "Timed"],
+          "description": "Default quiz mode"
+        },
+        "latestScore": {
+          "type": "integer",
+          "description": "Most recent attempt score"
+        },
+        "latestTotal": {
+          "type": "integer",
+          "description": "Most recent attempt total questions"
+        },
+        "latestAttemptAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest attempt"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of quiz creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last quiz update"
+        }
+      },
+      "required": ["ownerId", "title", "questions", "questionCount", "sourceNotes", "difficulty", "language", "mode", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "A completed user attempt for a saved quiz.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Referenced quiz document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quizTitle": {
+          "type": "string",
+          "description": "Snapshot title of the quiz",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "answers": {
+          "type": "array",
+          "description": "Recorded user answers per question"
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correct answers"
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total number of questions answered"
+        },
+        "percentage": {
+          "type": "integer",
+          "description": "Rounded score percentage (0-100)"
+        },
+        "xpEarned": {
+          "type": "integer",
+          "description": "XP awarded for this attempt"
+        },
+        "topicAccuracy": {
+          "type": "array",
+          "description": "Per-topic accuracy breakdown"
+        },
+        "weakTopics": {
+          "type": "array",
+          "description": "Topics below mastery threshold"
+        },
+        "timeTaken": {
+          "type": "integer",
+          "description": "Total elapsed seconds for the attempt"
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Longest consecutive correct answer streak"
+        },
+        "attemptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of attempt completion"
+        }
+      },
+      "required": ["ownerId", "quizId", "quizTitle", "answers", "score", "total", "percentage", "xpEarned", "topicAccuracy", "weakTopics", "timeTaken", "bestStreak", "attemptedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "User profile and cumulative study stats, strictly private to the owner."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": {
+        "$ref": "#/entities/Quiz"
+      },
+      "description": "Saved quizzes generated from the user's study notes."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/QuizAttempt"
+      },
+      "description": "Completed quiz attempts with answers, topic accuracy, and score history."
+    }
+  }
+}

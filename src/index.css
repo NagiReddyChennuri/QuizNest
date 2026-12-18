@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --qn-bg: #F6F3EC;
+    --qn-surface: #FFFFFF;
+    --qn-border: #E5DFD3;
+    --qn-text: #141414;
+    --qn-muted: #666159;
+    --qn-amber: #F5B335;
+    --qn-amber-deep: #C9860D;
+    --qn-emerald: #29B373;
+    --qn-coral: #DC3E3E;
+    --qn-blue: #4A6B82;
+  }
+
+  .dark {
+    --qn-bg: #121110;
+    --qn-surface: #1B1917;
+    --qn-border: #2F2B26;
+    --qn-text: #F5F2EC;
+    --qn-muted: #A8A298;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--qn-bg);
+    color: var(--qn-text);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-nums {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

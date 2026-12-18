@@ -1,0 +1,8 @@
+{
+  "name": "QuizNest",
+  "description": "QuizNest converts study notes, PDFs, and images into interactive multiple-choice quizzes with instant feedback, weak-topic practice, and flashcards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
